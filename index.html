@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC4 Bar · Restaurant — Saint-Cassien</title>
+<meta name="description" content="MC4, bar-brasserie-restaurant à Saint-Cassien : formule midi à 20€, suggestions du jour à l'ardoise, grillades, planches à partager le soir, terrasse et salle climatisée.">
+<link rel="icon" href="logo/logo-mc4-transparent.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir:     #0E0D0C;
+  --noir-2:   #1C1A18;
+  --blanc:    #FFFFFF;
+  --creme:    #FAFAF8;
+  --gris:     #F1F0EE;
+  --gris-bord:#E2E0DC;
+  --texte:    #16140F;
+  --texte-2:  #5C594F;
+  --chart:    #7C9A3D;   /* vert Chartreuse — clin d'oeil local (Route de la Chartreuse, desserts à la Chartreuse) */
+  --chart-dk: #5F7A2D;
+  --chart-lt: #EEF3E3;
+  --s1: 0 1px 3px rgba(0,0,0,0.10);
+  --s2: 0 2px 12px rgba(0,0,0,0.12);
+  --s3: 0 10px 32px rgba(0,0,0,0.20);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; color: var(--texte); background: var(--creme); overflow-x: hidden; }
+img { max-width: 100%; }
+a { color: inherit; }
+.section { padding: 3.2rem 1.3rem; max-width: 880px; margin: 0 auto; }
+.section-titre {
+  font-size: 1.7rem; font-weight: 900; text-align: center; margin-bottom: 0.4rem;
+  letter-spacing: 0.3px;
+}
+.section-sous {
+  text-align: center; color: var(--texte-2); font-size: 0.92rem; margin-bottom: 2.2rem;
+}
+.eyebrow {
+  display: block; text-align: center; font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 2.5px; text-transform: uppercase; color: var(--chart-dk); margin-bottom: 0.5rem;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.7rem 1.4rem; border-radius: 50px; font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: 0.9rem; text-decoration: none; border: none;
+  cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-blanc   { background: white; color: var(--noir); box-shadow: var(--s2); }
+.btn-blanc:hover { box-shadow: var(--s3); }
+.btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.55); }
+.btn-outline:hover { background: rgba(255,255,255,0.12); }
+.btn-noir    { background: var(--noir); color: white; box-shadow: var(--s2); }
+.btn-noir:hover { background: #000; box-shadow: var(--s3); }
+.btn-chart   { background: var(--chart); color: white; box-shadow: 0 4px 14px rgba(124,154,61,0.35); }
+.btn-chart:hover { background: var(--chart-dk); }
+
+/* ---------- Sticky bar ---------- */
+.sticky-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+  background: rgba(14,13,12,0.96); backdrop-filter: blur(8px);
+  padding: 0.5rem 1.3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transform: translateY(-100%); transition: transform 0.28s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+.sticky-bar.visible { transform: translateY(0); }
+.sticky-bar__id { display: flex; align-items: center; gap: 0.55rem; }
+.sticky-bar__id img { height: 30px; width: 30px; filter: invert(1); }
+.sticky-bar__name { color: white; font-weight: 900; font-size: 0.95rem; }
+.sticky-bar__actions { display: flex; gap: 0.5rem; }
+.sticky-bar .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+
+.sticky-nav {
+  position: fixed; top: 50px; left: 0; right: 0; z-index: 79;
+  background: rgba(250,250,248,0.97); backdrop-filter: blur(10px);
+  padding: 0.42rem 1.3rem; border-bottom: 1px solid var(--gris-bord);
+  display: flex; gap: 0.42rem; overflow-x: auto; scrollbar-width: none;
+  transform: translateY(calc(-100% - 50px)); transition: transform 0.28s ease;
+}
+.sticky-nav::-webkit-scrollbar { display: none; }
+.sticky-nav.visible { transform: translateY(0); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; min-height: 92vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(circle at 50% 18%, #262420 0%, #0E0D0C 62%, #000 100%);
+  color: white; padding: 3.5rem 1.3rem 3rem;
+}
+.hero__logo { width: 190px; height: 190px; filter: invert(1); margin-bottom: 1.6rem; opacity: 0; animation: fade-up 0.9s ease forwards 0.15s; }
+.hero__nom { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 900; letter-spacing: 0.5px; opacity: 0; animation: fade-up 0.9s ease forwards 0.35s; }
+.hero__baseline { font-size: 1rem; font-weight: 700; color: var(--chart); text-transform: uppercase; letter-spacing: 2px; margin: 0.6rem 0 0.3rem; opacity: 0; animation: fade-up 0.9s ease forwards 0.5s; }
+.hero__accroche { max-width: 480px; color: rgba(255,255,255,0.72); font-size: 1rem; line-height: 1.55; margin-bottom: 2.1rem; opacity: 0; animation: fade-up 0.9s ease forwards 0.65s; }
+.hero__ctas { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; opacity: 0; animation: fade-up 0.9s ease forwards 0.8s; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- Menu du jour (Facebook) ---------- */
+.mdj { background: var(--noir); color: white; }
+.mdj .section-titre, .mdj .section-sous { color: white; }
+.mdj .section-sous { color: rgba(255,255,255,0.65); }
+.mdj-card {
+  background: var(--noir-2); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px; padding: 1.8rem 1.4rem; text-align: center; box-shadow: var(--s3);
+}
+.mdj-card p { color: rgba(255,255,255,0.72); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.3rem; }
+#fb-embed-zone { margin-top: 1.4rem; }
+.mdj-actions { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Photo planche ---------- */
+.photo-planche { max-width: 880px; margin: 0 auto; padding: 0 1.3rem 2.6rem; text-align: center; }
+.photo-planche img { border-radius: 18px; box-shadow: var(--s3); max-height: 480px; width: 100%; object-fit: cover; }
+.photo-planche p { color: var(--texte-2); font-size: 0.85rem; margin-top: 0.8rem; }
+
+/* ---------- Menu nav pills ---------- */
+.menu-nav-wrap {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(250,250,248,0.94); backdrop-filter: blur(8px);
+  padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--gris-bord);
+}
+.menu-nav { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 2px; max-width: 880px; margin: 0 auto; scrollbar-width: none; }
+.menu-nav::-webkit-scrollbar { display: none; }
+.menu-pill {
+  white-space: nowrap; padding: 0.4rem 0.9rem; border-radius: 50px;
+  border: 1.5px solid var(--gris-bord); background: white; color: var(--texte-2);
+  font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.menu-pill:hover, .menu-pill.active { background: var(--noir); color: white; border-color: var(--noir); }
+
+.menu-cat { padding: 2.6rem 1.3rem; max-width: 780px; margin: 0 auto; scroll-margin-top: 108px; }
+.menu-cat__titre { font-size: 1.35rem; font-weight: 900; margin-bottom: 0.3rem; }
+.menu-cat__note { color: var(--texte-2); font-size: 0.85rem; margin-bottom: 1.4rem; }
+.menu-item {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: 0.9rem 0; border-bottom: 1px solid var(--gris-bord);
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item__info { flex: 1; }
+.menu-item__nom { font-weight: 800; font-size: 0.98rem; }
+.menu-item__ingr { color: var(--texte-2); font-size: 0.82rem; margin-top: 0.15rem; line-height: 1.4; }
+.menu-item__prix { font-weight: 900; white-space: nowrap; font-size: 0.95rem; }
+.menu-item__badge {
+  display: inline-block; background: var(--chart-lt); color: var(--chart-dk);
+  font-size: 0.68rem; font-weight: 800; padding: 0.12rem 0.5rem; border-radius: 50px;
+  margin-left: 0.5rem; vertical-align: middle;
+}
+
+/* ---------- Infos pratiques ---------- */
+.infos { background: var(--gris); }
+.infos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.infos-card {
+  background: white; border-radius: 16px; padding: 1.3rem 1.2rem; box-shadow: var(--s1);
+  display: flex; gap: 0.9rem; align-items: flex-start;
+}
+.infos-card__icon { font-size: 1.5rem; line-height: 1; }
+.infos-card__titre { font-weight: 900; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.infos-card__txt { color: var(--texte-2); font-size: 0.85rem; line-height: 1.5; }
+.infos-card a.btn { margin-top: 0.6rem; }
+
+.commande-cta { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin: 1.6rem 0 0; }
+
+/* ---------- Footer ---------- */
+footer { background: var(--noir); color: rgba(255,255,255,0.7); text-align: center; padding: 2.6rem 1.3rem 2rem; font-size: 0.82rem; }
+footer .footer-logo { width: 54px; height: 54px; filter: invert(1); opacity: 0.9; margin-bottom: 0.9rem; }
+footer .footer-liens { display: flex; gap: 1.1rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+footer .footer-liens a { color: white; font-weight: 700; text-decoration: none; font-size: 0.85rem; }
+footer .footer-liens a:hover { color: var(--chart); }
+footer .mentions { margin-top: 1.2rem; color: rgba(255,255,255,0.4); font-size: 0.72rem; }
+
+@media (max-width: 600px) {
+  .hero { min-height: 88vh; }
+  .hero__logo { width: 150px; height: 150px; }
+  .section { padding: 2.4rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="sticky-bar" id="sticky-bar">
+  <div class="sticky-bar__id">
+    <img src="logo/logo-mc4-transparent.png" alt="Logo MC4">
+    <span class="sticky-bar__name">MC4 Bar · Restaurant</span>
+  </div>
+  <div class="sticky-bar__actions">
+    <a href="tel:+33983833315" class="btn btn-blanc">📞 Appeler</a>
+  </div>
+</div>
+<div class="sticky-nav" id="sticky-nav" aria-label="Navigation rapide menu"></div>
+
+<section class="hero" id="hero">
+  <img class="hero__logo" src="logo/logo-mc4-transparent.png" alt="Logo MC4 Bar Restaurant">
+  <h1 class="hero__nom">MC4</h1>
+  <div class="hero__baseline">Bar · Brasserie · Restaurant — Saint-Cassien</div>
+  <p class="hero__accroche">Grill, tradition et suggestions du jour à l'ardoise. Une carte généreuse, des viandes de qualité et un cadre qui a changé d'air.</p>
+  <div class="hero__ctas">
+    <a href="tel:+33983833315" class="btn btn-blanc">📞 Réserver / Appeler</a>
+    <a href="https://www.google.com/maps/search/?api=1&query=12+route+de+la+Chartreuse+38500+Saint-Cassien" target="_blank" rel="noopener" class="btn btn-outline">📍 Itinéraire</a>
+    <a href="#menu-nav-wrap" class="btn btn-outline" onclick="document.getElementById('cat-entrees').scrollIntoView({behavior:'smooth'});return false;">🍽️ Voir la carte</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2.4rem; padding-bottom:0.8rem;">
+  <div class="infos-grid">
+    <div class="infos-card">
+      <div class="infos-card__icon">☕</div>
+      <div><div class="infos-card__titre">Dès l'ouverture</div><div class="infos-card__txt">Café, dépôt de pain et presse</div></div>
+    </div>
+    <div class="infos-card">
+      <div class="infos-card__icon">🍽️</div>
+      <div><div class="infos-card__titre">Formule midi</div><div class="infos-card__txt">Entrée · Plat · Dessert · Café — 20 €</div></div>
+    </div>
+    <div class="infos-card">
+      <div class="infos-card__icon">🧀</div>
+      <div><div class="infos-card__titre">Le soir</div><div class="infos-card__txt">Planches froides et chaudes à partager, en salle climatisée ou en terrasse</div></div>
+    </div>
+    <div class="infos-card">
+      <div class="infos-card__icon">🍕</div>
+      <div><div class="infos-card__titre">Nouveau dès juillet</div><div class="infos-card__txt">Pizzas le soir, sur place et à emporter</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="photo-planche">
+  <img src="photos/planche-mc4.jpeg" alt="Planche à partager du MC4, charcuterie et fromages, avec un verre de vin rosé" loading="lazy">
+  <p>Un aperçu d'une planche à partager, servie le soir.</p>
+</div>
+
+<section class="section mdj">
+  <span class="eyebrow">Fait maison, chaque jour</span>
+  <h2 class="section-titre">Le menu du jour</h2>
+  <p class="section-sous">Mis à jour à la volée par le chef sur notre page Facebook — cliquez pour l'afficher.</p>
+  <div class="mdj-card">
+    <p>Chaque jour, une nouvelle suggestion à l'ardoise est annoncée en photo sur notre page Facebook. Affichez le fil ci-dessous, ou consultez directement la page.</p>
+    <div class="mdj-actions">
+      <button class="btn btn-chart" id="btn-load-fb" onclick="chargerFacebook()">📷 Afficher le menu du jour</button>
+      <a href="https://www.facebook.com/p/Bar-Restaurant-le-MC4-61587589615074/" target="_blank" rel="noopener" class="btn btn-outline">Voir sur Facebook</a>
+    </div>
+    <div id="fb-embed-zone"></div>
+  </div>
+</section>
+
+<div class="menu-nav-wrap" id="menu-nav-wrap">
+  <div class="menu-nav" id="menu-nav">
+    <a href="#cat-entrees" class="menu-pill">Entrées</a>
+    <a href="#cat-plats" class="menu-pill">Plats</a>
+    <a href="#cat-ardoise" class="menu-pill">Suggestions du jour</a>
+    <a href="#cat-accompagnements" class="menu-pill">Accompagnements</a>
+    <a href="#cat-enfant" class="menu-pill">Menu enfant</a>
+    <a href="#cat-desserts" class="menu-pill">Desserts</a>
+    <a href="#cat-glaces" class="menu-pill">Glaces</a>
+    <a href="#cat-coupes" class="menu-pill">Coupes glacées</a>
+    <a href="#cat-boissons" class="menu-pill">Boissons</a>
+  </div>
+</div>
+
+<section class="menu-cat" id="cat-entrees">
+  <div class="menu-cat__titre">Entrées</div>
+  <div class="menu-cat__note">Prix : format entrée / format plat</div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Salade Iséroise</div><div class="menu-item__ingr">Salade, noix, lardons, bleu, tomates cerises, carottes râpées, concombre, huile d'olive et vinaigre balsamique</div></div>
+    <div class="menu-item__prix">7,50 € / 14 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Salade César</div><div class="menu-item__ingr">Salade verte, poulet crispy, œuf, croûtons, parmesan en copeaux, tomates cerises, carottes râpées, concombre, sauce César</div></div>
+    <div class="menu-item__prix">8 € / 15 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Assiette Charcutière</div><div class="menu-item__ingr">Caillette maison, jambon aux herbes, rosette</div></div>
+    <div class="menu-item__prix">10 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Saumon Gravlax du Chef</div><div class="menu-item__ingr">Saumon, crème citronnée, oignons frits, blini (+ riz pour le plat)</div></div>
+    <div class="menu-item__prix">9,50 € / 18,90 €</div>
+  </div>
+</section>
+
+<section class="menu-cat" id="cat-plats">
+  <div class="menu-cat__titre">Plats</div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Formule midi</div><div class="menu-item__ingr">Entrée · Plat · Dessert · Café</div></div>
+    <div class="menu-item__prix">20 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Pièce du boucher <span class="menu-item__badge">mar. & ven. midi</span></div><div class="menu-item__ingr">Environ 220 g, selon arrivage du jour, 2 garnitures au choix, 1 sauce au choix</div></div>
+    <div class="menu-item__prix">19 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Poisson du moment</div><div class="menu-item__ingr">Selon arrivée</div></div>
+    <div class="menu-item__prix">selon arrivée</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Ravioles du Dauphiné</div><div class="menu-item__ingr">À la crème ou au bleu, riz blanc et légumes du moment, sauce vierge</div></div>
+    <div class="menu-item__prix">14,50 € / 16 €</div>
+  </div>
+</section>
+
+<section class="menu-cat" id="cat-ardoise">
+  <div class="menu-cat__titre">Suggestions à l'ardoise</div>
+  <div class="menu-cat__note">Mises à jour selon arrivage — servies avec 2 garnitures au choix + 1 sauce au choix. Origine des viandes : France, sauf onglet de bœuf (Irlande).</div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Magret de canard</div><div class="menu-item__ingr">400 g</div></div>
+    <div class="menu-item__prix">24,90 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Côte de bœuf</div><div class="menu-item__ingr">1,2 kg, à partager ou pas</div></div>
+    <div class="menu-item__prix">59 €</div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Onglet de bœuf</div><div class="menu-item__ingr">250 g</div></div>
+    <div class="menu-item__prix">25,90 €</div>
+  </div>
+  <!-- à renseigner : ces suggestions changent quasi quotidiennement selon l'ardoise réelle du jour. Le gérant peut demander une mise à jour saisonnière (voir recap-client.md). -->
+</section>
+
+<section class="menu-cat" id="cat-accompagnements">
+  <div class="menu-cat__titre">Accompagnements</div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Garnitures</div><div class="menu-item__ingr">Salade verte, légumes de saison, frites fraîches, tomate</div></div>
+    <div class="menu-item__prix"></div>
+  </div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Sauces</div><div class="menu-item__ingr">Poivre, bleu, cèpes, béarnaise</div></div>
+    <div class="menu-item__prix">+1,50 €</div>
+  </div>
+</section>
+
+<section class="menu-cat" id="cat-enfant">
+  <div class="menu-cat__titre">Menu enfant <span class="menu-item__badge">- de 12 ans</span></div>
+  <div class="menu-item">
+    <div class="menu-item__info"><div class="menu-item__nom">Formule complète</div><div class="menu-item__ingr">1 boisson (sirop, coca ou jus de fruits) + steak haché, tenders de poulet ou fish &amp; chips + frites fraîches ou légume du moment + glace ou faisselle de fromage blanc</div></div>
+    <div class="menu-item__prix">9,90 €</div>
+  </div>
+</section>
+
+<section class="menu-cat" id="cat-desserts">
+  <div class="menu-cat__titre">Desserts</div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Assiette de fromages secs locaux</div></div><div class="menu-item__prix">7 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Faisselle de fromage blanc des Etrez</div><div class="menu-item__ingr">Coulis de fruit du moment, ou crème, ou aux herbes, ou nature</div></div><div class="menu-item__prix">3,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Fondant au chocolat maison</div><div class="menu-item__ingr">Et sa boule de glace vanille</div></div><div class="menu-item__prix">6,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Crème brûlée</div><div class="menu-item__ingr">Flambée à la Chartreuse (+2 €)</div></div><div class="menu-item__prix">5,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Tarte maison du moment</div></div><div class="menu-item__prix">5 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Panna cotta</div><div class="menu-item__ingr">Coulis de fruit du moment</div></div><div class="menu-item__prix">5,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Café ou Thé gourmand</div></div><div class="menu-item__prix">8,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Irish Coffee</div></div><div class="menu-item__prix">8,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Chartreuse Coffee</div></div><div class="menu-item__prix">9,50 €</div></div>
+</section>
+
+<section class="menu-cat" id="cat-glaces">
+  <div class="menu-cat__titre">Glaces artisanales</div>
+  <div class="menu-cat__note">Artisan glacier : Histoires de Glaces — parfums glaces : vanille, chocolat, café, marron, rhum-raisin · sorbets : fraise, citron, mangue, chartreuse, barbe à papa. Toppings +1 € : chantilly maison, coulis de fruits, caramel, coulis de chocolat.</div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">1 boule</div></div><div class="menu-item__prix">3 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">2 boules</div></div><div class="menu-item__prix">5 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">3 boules</div></div><div class="menu-item__prix">6,50 €</div></div>
+</section>
+
+<section class="menu-cat" id="cat-coupes">
+  <div class="menu-cat__titre">Coupes glacées</div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">La coupe Chartreuse</div><div class="menu-item__ingr">Glace Chartreuse, arrosée de Chartreuse Verte</div></div><div class="menu-item__prix">10 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Le Colonel</div><div class="menu-item__ingr">Sorbet citron, arrosé de vodka</div></div><div class="menu-item__prix">10 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">La rhum-raisin</div><div class="menu-item__ingr">Glace rhum-raisin, arrosée de rhum</div></div><div class="menu-item__prix">10 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">La Dame Blanche</div><div class="menu-item__ingr">Glace vanille, coulis de chocolat, chantilly</div></div><div class="menu-item__prix">8,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Le chocolat liégeois</div><div class="menu-item__ingr">Glace chocolat, coulis de chocolat, chantilly</div></div><div class="menu-item__prix">8,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">Le café liégeois</div><div class="menu-item__ingr">Glace café, expresso, chantilly</div></div><div class="menu-item__prix">8,50 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">La Banana Split</div><div class="menu-item__ingr">Glace vanille, fraise et chocolat, 1 banane, coulis de chocolat, chantilly</div></div><div class="menu-item__prix">9 €</div></div>
+  <div class="menu-item"><div class="menu-item__info"><div class="menu-item__nom">L'Ardéchoise</div><div class="menu-item__ingr">Glace marron, crème de marron, chantilly</div></div><div class="menu-item__prix">8,50 €</div></div>
+</section>
+
+<section class="menu-cat" id="cat-boissons">
+  <div class="menu-cat__titre">Boissons</div>
+  <div class="menu-cat__note">Carte détaillée à venir — vins (dont un rosé Peyrassol servi en planche), bières, softs et cafés. Demandez la sélection du moment au bar.</div>
+  <!-- à renseigner : liste et prix complets de la carte des boissons, non transmis à ce stade -->
+</section>
+
+<div class="commande-cta">
+  <a href="tel:+33983833315" class="btn btn-noir">📞 Réserver / commander par téléphone</a>
+</div>
+
+<section class="section infos">
+  <span class="eyebrow">Infos pratiques</span>
+  <h2 class="section-titre">Nous trouver</h2>
+  <div class="infos-grid">
+    <div class="infos-card">
+      <div class="infos-card__icon">📍</div>
+      <div>
+        <div class="infos-card__titre">Adresse</div>
+        <div class="infos-card__txt">12 route de la Chartreuse<br>38500 Saint-Cassien</div>
+        <a href="https://www.google.com/maps/search/?api=1&query=12+route+de+la+Chartreuse+38500+Saint-Cassien" target="_blank" rel="noopener" class="btn btn-noir">Itinéraire</a>
+      </div>
+    </div>
+    <div class="infos-card">
+      <div class="infos-card__icon">📞</div>
+      <div>
+        <div class="infos-card__titre">Téléphone</div>
+        <div class="infos-card__txt">09 83 83 33 15</div>
+        <a href="tel:+33983833315" class="btn btn-noir">Appeler</a>
+      </div>
+    </div>
+    <div class="infos-card">
+      <div class="infos-card__icon">🕒</div>
+      <div>
+        <div class="infos-card__titre">Horaires</div>
+        <div class="infos-card__txt">
+          Mardi – Mercredi : 6h30 – 20h00<br>
+          Jeudi : 6h30 – 23h00<br>
+          Vendredi : 6h30 – minuit<br>
+          Samedi : 8h30 – minuit<br>
+          Dimanche : 8h30 – 23h00<br>
+          <span style="opacity:0.7">Lundi : fermé (à confirmer)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img class="footer-logo" src="logo/logo-mc4-transparent.png" alt="Logo MC4">
+  <div>MC4 Bar · Restaurant — 12 route de la Chartreuse, 38500 Saint-Cassien</div>
+  <div class="footer-liens">
+    <a href="https://www.facebook.com/p/Bar-Restaurant-le-MC4-61587589615074/" target="_blank" rel="noopener">Facebook</a>
+    <!-- à renseigner : lien Instagram une fois le compte créé/confirmé -->
+    <!-- à renseigner : lien fiche Google Business une fois publiée -->
+  </div>
+  <div class="mentions">© 2026 MC4 Bar · Restaurant. Site réalisé dans le cadre du Pack Resto Digital.</div>
+</footer>
+
+<script>
+// Sticky bar + sticky nav pills
+const stickyBar = document.getElementById('sticky-bar');
+const stickyNav = document.getElementById('sticky-nav');
+document.querySelectorAll('#menu-nav .menu-pill').forEach(function(p) {
+  stickyNav.appendChild(p.cloneNode(true));
+});
+window.addEventListener('scroll', function() {
+  var show = window.scrollY > 120;
+  stickyBar.classList.toggle('visible', show);
+  stickyNav.classList.toggle('visible', show);
+}, { passive: true });
+
+// Highlight active category pill
+const cats = document.querySelectorAll('.menu-cat');
+const pillObs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      var id = entry.target.id;
+      document.querySelectorAll('.menu-pill').forEach(function(p) {
+        p.classList.toggle('active', p.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+cats.forEach(function(c) { pillObs.observe(c); });
+
+// Chargement du widget Facebook uniquement au clic (RGPD : pas de cookie tiers avant action explicite)
+function chargerFacebook() {
+  var zone = document.getElementById('fb-embed-zone');
+  var btn = document.getElementById('btn-load-fb');
+  btn.style.display = 'none';
+  zone.innerHTML =
+    '<div id="fb-root"></div>' +
+    '<div class="fb-page" data-href="https://www.facebook.com/p/Bar-Restaurant-le-MC4-61587589615074/" ' +
+    'data-tabs="timeline" data-width="500" data-height="620" data-small-header="true" ' +
+    'data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false">' +
+    '<blockquote cite="https://www.facebook.com/p/Bar-Restaurant-le-MC4-61587589615074/" class="fb-xfbml-parse-ignore">' +
+    '<a href="https://www.facebook.com/p/Bar-Restaurant-le-MC4-61587589615074/">Bar-Restaurant le MC4</a></blockquote></div>';
+  var s = document.createElement('script');
+  s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v19.0';
+  document.body.appendChild(s);
+}
+</script>
+
+<!-- ══ STATUT : V1 DE PRÉSENTATION — PAS DESTINÉE À ÊTRE PUBLIÉE TELLE QUELLE ══
+  Ce site sert à présenter/convaincre le gérant. Ne pas mettre en ligne avant validation
+  écrite et vérification complète des informations ci-dessous.
+
+  CE QU'IL RESTE À FAIRE CÔTÉ RESTAURATEUR AVANT MISE EN LIGNE :
+  1. Valider les textes, prix et intitulés du menu (transcrits depuis les photos de la carte/ardoise).
+  2. Fournir d'autres photos HD si possible : façade/salle, 2-3 plats signature (une seule photo, la planche, est disponible pour l'instant).
+  3. Confirmer la fermeture du lundi (déduite de l'annonce officielle, qui ne liste que mardi à dimanche).
+  4. Fournir la carte des boissons complète (vins, bières, softs) — affichage générique pour l'instant.
+  5. Vérifier si une fiche Google Business Profile existe déjà au nom de l'ancien exploitant "Le Saint Cassien" à la même adresse — voir fiche-google.md.
+  6. Créer/valider le compte O2Switch et le nom de domaine (achat prévu seulement après validation + paiement, voir recap-client.md).
+  7. Uploader tout ce dossier (index.html + les dossiers logo/ et photos/) sur l'hébergement, à la racine du domaine choisi.
+-->
+</body>
+</html>
