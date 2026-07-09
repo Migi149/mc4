@@ -87,7 +87,7 @@ a { color: inherit; }
   padding: 0.7rem 1.4rem; border-radius: 50px; font-family: var(--font-text);
   font-weight: 600; font-size: 0.9rem; text-decoration: none; border: none;
   cursor: pointer; transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.2px; white-space: nowrap; flex-shrink: 0;
 }
 .btn::before {
   content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
@@ -120,9 +120,16 @@ a { color: inherit; }
 .sticky-bar.visible { transform: translateY(0); }
 .sticky-bar__id { display: flex; align-items: center; gap: 0.55rem; }
 .sticky-bar__id img { height: 30px; width: 30px; filter: invert(1); }
-.sticky-bar__name { color: white; font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: 0.2px; }
-.sticky-bar__actions { display: flex; gap: 0.5rem; }
+.sticky-bar__name { color: white; font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sticky-bar__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
 .sticky-bar .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+@media (max-width: 400px) {
+  .sticky-bar { padding: 0.5rem 0.9rem; gap: 0.5rem; }
+  .sticky-bar__id { min-width: 0; gap: 0.4rem; }
+  .sticky-bar__id img { height: 24px; width: 24px; }
+  .sticky-bar__name { font-size: 0.82rem; }
+  .sticky-bar .btn { padding: 0.45rem 0.7rem; font-size: 0.72rem; gap: 0.3rem; }
+}
 
 /* ---------- Hero ---------- */
 .hero {
@@ -209,7 +216,7 @@ a { color: inherit; }
 .resa-card {
   background: white; border-radius: 20px; padding: 2.1rem 1.6rem 2rem; box-shadow: var(--s3);
   border: 1px solid var(--gris-bord); max-width: 560px; margin: 0 auto;
-  position: relative; overflow: hidden; transform-style: preserve-3d;
+  position: relative; transform-style: preserve-3d;
   transition: box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1);
 }
 .resa-card::before {
@@ -228,14 +235,84 @@ a { color: inherit; }
 .resa-field { display: flex; flex-direction: column; gap: 0.35rem; }
 .resa-field--full { grid-column: 1 / -1; }
 .resa-field label { font-family: var(--font-text); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--texte-2); }
-.resa-field input, .resa-field select {
+.resa-field > input, .resa-field > select {
   font-family: var(--font-text); font-size: 0.95rem; padding: 0.6rem 0.15rem;
   border: none; border-bottom: 1.5px solid var(--gris-bord); background: transparent;
   outline: none; transition: border-color 0.15s; color: var(--texte);
 }
-.resa-field input:focus, .resa-field select:focus { border-color: var(--chart); }
+.resa-field > input:focus, .resa-field > select:focus { border-color: var(--chart); }
+/* Champs date / heure / personnes : cadre premium cliquable. Le contrôle natif (input/select) est réduit
+   à un point invisible, entièrement piloté par JS (showPicker / panneau custom) plutôt que rendu cliquable
+   en le superposant sur toute la zone — cette dernière technique s'est montrée peu fiable selon les navigateurs. */
+.resa-picker {
+  position: relative; display: flex; align-items: center; gap: 0.6rem;
+  border: 1.5px solid var(--gris-bord); border-radius: 12px; padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.resa-picker:hover { border-color: var(--or); background: var(--chart-lt); }
+.resa-picker:focus { outline: none; }
+.resa-picker:focus, .resa-picker:focus-within, .resa-picker.open { border-color: var(--chart); box-shadow: 0 0 0 3px rgba(124,154,61,0.15); background: var(--chart-lt); }
+.resa-picker__icon { width: 18px; height: 18px; color: var(--chart-dk); flex-shrink: 0; }
+.resa-picker__value { font-family: var(--font-text); font-size: 0.92rem; color: var(--texte); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resa-picker__value.placeholder { color: var(--texte-2); }
+.resa-picker__chevron { width: 12px; height: 12px; color: var(--texte-2); flex-shrink: 0; transition: transform 0.2s ease; }
+.resa-picker.open .resa-picker__chevron { transform: rotate(180deg); }
+.resa-picker input, .resa-picker select {
+  position: absolute; top: 0; left: 0; width: 1px; height: 1px;
+  opacity: 0; pointer-events: none; border: 0; padding: 0; margin: 0;
+}
+/* Panneau déroulant premium (remplace le popup natif du <select>, non stylable dans les navigateurs) */
+.resa-dropdown {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30;
+  background: white; border: 1px solid var(--gris-bord); border-radius: 14px;
+  box-shadow: var(--s4); padding: 0.4rem; max-height: 220px; overflow-y: auto;
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+.resa-picker.open .resa-dropdown { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+.resa-dropdown::-webkit-scrollbar { width: 6px; }
+.resa-dropdown::-webkit-scrollbar-thumb { background: var(--gris-bord); border-radius: 10px; }
+.resa-dropdown::-webkit-scrollbar-thumb:hover { background: var(--or); }
+.resa-dropdown__item {
+  padding: 0.55rem 0.8rem; border-radius: 9px; font-family: var(--font-text); font-size: 0.9rem;
+  color: var(--texte); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.resa-dropdown__item:hover { background: var(--chart-lt); color: var(--chart-dk); }
+.resa-dropdown__item.selected { color: var(--chart-dk); font-weight: 700; }
+.resa-dropdown__item.selected::after { content: '✓'; font-weight: 700; }
+.resa-dropdown__vide { padding: 0.6rem 0.8rem; font-size: 0.85rem; color: var(--texte-2); font-style: italic; }
+
+/* Calendrier custom (remplace le calendrier natif du navigateur, non stylable) */
+.resa-dropdown--cal { width: 272px; right: auto; max-height: none; overflow: visible; padding: 0.7rem; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0.1rem 0.6rem; }
+.cal-head__label { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--texte); text-transform: capitalize; }
+.cal-nav {
+  width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--texte-2); transition: background 0.15s ease, color 0.15s ease; font-size: 1rem; user-select: none;
+}
+.cal-nav:hover { background: var(--chart-lt); color: var(--chart-dk); }
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+  color: var(--texte-2); margin-bottom: 0.3rem;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; font-family: var(--font-text); font-size: 0.82rem; color: var(--texte);
+  cursor: pointer; transition: background 0.12s ease, color 0.12s ease;
+}
+.cal-day:hover { background: var(--chart-lt); color: var(--chart-dk); }
+.cal-day.selected { background: var(--chart); color: white; font-weight: 700; }
+.cal-day.today:not(.selected) { box-shadow: inset 0 0 0 1.5px var(--or); font-weight: 700; }
+.cal-day.disabled { color: var(--gris-bord); cursor: default; pointer-events: none; }
+.cal-day.empty { visibility: hidden; pointer-events: none; }
+@media (max-width: 400px) { .resa-dropdown--cal { width: 100%; } }
 .resa-submit { grid-column: 1 / -1; justify-content: center; width: 100%; margin-top: 0.3rem; }
 .resa-note { text-align: center; font-size: 0.76rem; color: var(--texte-2); margin-top: 1rem; line-height: 1.5; }
+.resa-alerte { text-align: center; font-size: 0.8rem; color: #B23B3B; margin: -0.3rem 0 0.2rem; }
 @media (max-width: 520px) { .resa-form { grid-template-columns: 1fr; } }
 
 /* ---------- Menu du jour (Facebook) ---------- */
@@ -448,23 +525,43 @@ footer .mentions { margin-top: 1.2rem; color: rgba(255,255,255,0.4); font-size: 
       </div>
       <div class="resa-field">
         <label for="resa-date">Date</label>
-        <input type="date" id="resa-date" required>
+        <div class="resa-picker resa-picker--date" id="resa-date-box" role="button" tabindex="0" aria-haspopup="dialog">
+          <svg class="resa-picker__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          <span class="resa-picker__value placeholder" id="resa-date-value">Choisir une date</span>
+          <div class="resa-dropdown resa-dropdown--cal" id="resa-date-dropdown"></div>
+          <input type="date" id="resa-date" required tabindex="-1" aria-hidden="true">
+        </div>
       </div>
       <div class="resa-field">
         <label for="resa-heure">Heure</label>
-        <input type="time" id="resa-heure" step="900" required>
+        <div class="resa-picker" id="resa-heure-box" role="button" tabindex="0" aria-haspopup="listbox">
+          <svg class="resa-picker__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.5V12l3 2"/></svg>
+          <span class="resa-picker__value placeholder" id="resa-heure-value">D'abord une date</span>
+          <svg class="resa-picker__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="resa-dropdown" id="resa-heure-dropdown" role="listbox"></div>
+          <select id="resa-heure" required tabindex="-1" aria-hidden="true">
+            <option value="" disabled selected>Choisissez d'abord une date</option>
+          </select>
+        </div>
       </div>
+      <p class="resa-alerte resa-field--full" id="resa-ferme-msg" style="display:none;">Le MC4 est fermé le lundi — merci de choisir un autre jour.</p>
       <div class="resa-field resa-field--full">
         <label for="resa-personnes">Nombre de personnes</label>
-        <select id="resa-personnes" required>
-          <option value="1">1 personne</option>
-          <option value="2" selected>2 personnes</option>
-          <option value="3">3 personnes</option>
-          <option value="4">4 personnes</option>
-          <option value="5">5 personnes</option>
-          <option value="6">6 personnes</option>
-          <option value="7+">7 personnes ou plus</option>
-        </select>
+        <div class="resa-picker" id="resa-personnes-box" role="button" tabindex="0" aria-haspopup="listbox">
+          <svg class="resa-picker__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3"/><circle cx="16.3" cy="9.2" r="2.3"/><path d="M2.7 19c.5-3.2 2.9-5.2 5.8-5.2s5.3 2 5.8 5.2M14.7 14.6c2.1.4 3.7 2.1 4.1 4.4"/></svg>
+          <span class="resa-picker__value" id="resa-personnes-value">2 personnes</span>
+          <svg class="resa-picker__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="resa-dropdown" id="resa-personnes-dropdown" role="listbox"></div>
+          <select id="resa-personnes" required tabindex="-1" aria-hidden="true">
+            <option value="1">1 personne</option>
+            <option value="2" selected>2 personnes</option>
+            <option value="3">3 personnes</option>
+            <option value="4">4 personnes</option>
+            <option value="5">5 personnes</option>
+            <option value="6">6 personnes</option>
+            <option value="7+">7 personnes ou plus</option>
+          </select>
+        </div>
       </div>
       <button type="submit" class="btn btn-chart resa-submit">Envoyer la demande sur WhatsApp</button>
     </form>
@@ -680,7 +777,188 @@ window.addEventListener('scroll', function() {
 // Réservation → message WhatsApp pré-rempli (confirmation manuelle par le restaurant, aucune donnée stockée)
 const resaForm = document.getElementById('resa-form');
 const resaDate = document.getElementById('resa-date');
+const resaHeure = document.getElementById('resa-heure');
+const resaFermeMsg = document.getElementById('resa-ferme-msg');
 resaDate.min = new Date().toISOString().split('T')[0];
+
+// Horaires d'ouverture réels du MC4 (voir section "Nous trouver"), en minutes depuis minuit
+// index = Date.getDay() : 0 dimanche, 1 lundi, ... 6 samedi
+const HORAIRES_MC4 = {
+  0: [510, 1380],  // dimanche 8h30 – 23h00
+  1: null,         // lundi fermé
+  2: [390, 1200],  // mardi 6h30 – 20h00
+  3: [390, 1200],  // mercredi 6h30 – 20h00
+  4: [390, 1380],  // jeudi 6h30 – 23h00
+  5: [390, 1440],  // vendredi 6h30 – minuit
+  6: [510, 1440],  // samedi 8h30 – minuit
+};
+function minutesVersHeure(m) {
+  var h = Math.floor(m / 60), mm = m % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+}
+// Panneaux déroulants premium (remplacent le popup natif du <select>, non stylable) —
+// le <select> caché reste la source de vérité (valeur + validation du formulaire)
+const resaPersonnes = document.getElementById('resa-personnes');
+const resaHeureDropdown = document.getElementById('resa-heure-dropdown');
+const resaPersonnesDropdown = document.getElementById('resa-personnes-dropdown');
+const resaDateDropdown = document.getElementById('resa-date-dropdown');
+function fermerDropdowns() {
+  document.querySelectorAll('.resa-picker.open').forEach(function(p) { p.classList.remove('open'); });
+}
+function remplirDropdown(selectEl, dropdownEl) {
+  dropdownEl.innerHTML = '';
+  var options = Array.prototype.filter.call(selectEl.options, function(o) { return !o.disabled; });
+  if (!options.length) {
+    var vide = document.createElement('div');
+    vide.className = 'resa-dropdown__vide';
+    vide.textContent = selectEl.options[0] ? selectEl.options[0].text : 'Aucune option';
+    dropdownEl.appendChild(vide);
+    return;
+  }
+  options.forEach(function(o) {
+    var item = document.createElement('div');
+    item.className = 'resa-dropdown__item' + (o.selected ? ' selected' : '');
+    item.setAttribute('role', 'option');
+    item.textContent = o.text;
+    item.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      selectEl.value = o.value;
+      selectEl.dispatchEvent(new Event('change'));
+      fermerDropdowns();
+    });
+    dropdownEl.appendChild(item);
+  });
+}
+function basculerPanneau(box) {
+  var estOuvert = box.classList.contains('open');
+  fermerDropdowns();
+  if (!estOuvert) box.classList.add('open');
+}
+[document.getElementById('resa-date-box'), document.getElementById('resa-heure-box'), document.getElementById('resa-personnes-box')].forEach(function(box) {
+  box.addEventListener('click', function(ev) { ev.stopPropagation(); basculerPanneau(box); });
+  box.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); basculerPanneau(box); }
+  });
+});
+document.addEventListener('click', fermerDropdowns);
+document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') fermerDropdowns(); });
+
+// Calendrier custom (remplace le calendrier natif du navigateur, non stylable)
+var calMoisAffiche = new Date(); calMoisAffiche.setDate(1);
+var MOIS_NOMS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function rendreCalendrier() {
+  var y = calMoisAffiche.getFullYear(), m = calMoisAffiche.getMonth();
+  var joursDansMois = new Date(y, m + 1, 0).getDate();
+  var decalage = (new Date(y, m, 1).getDay() + 6) % 7; // grille en lundi→dimanche
+  var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+  resaDateDropdown.innerHTML =
+    '<div class="cal-head">' +
+      '<div class="cal-nav" id="cal-prev">‹</div>' +
+      '<div class="cal-head__label">' + MOIS_NOMS[m] + ' ' + y + '</div>' +
+      '<div class="cal-nav" id="cal-next">›</div>' +
+    '</div>' +
+    '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>' +
+    '<div class="cal-grid" id="cal-grid"></div>';
+  var grille = document.getElementById('cal-grid');
+  for (var i = 0; i < decalage; i++) {
+    var vide = document.createElement('div');
+    vide.className = 'cal-day empty';
+    grille.appendChild(vide);
+  }
+  for (var j = 1; j <= joursDansMois; j++) {
+    var d = new Date(y, m, j);
+    var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(j).padStart(2, '0');
+    var cellule = document.createElement('div');
+    cellule.className = 'cal-day';
+    cellule.textContent = j;
+    var estPasse = d < aujourdhui;
+    var estLundi = d.getDay() === 1;
+    if (d.getTime() === aujourdhui.getTime()) cellule.classList.add('today');
+    if (resaDate.value === iso) cellule.classList.add('selected');
+    if (estPasse || estLundi) {
+      cellule.classList.add('disabled');
+    } else {
+      cellule.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        resaDate.value = this.dataset.iso;
+        resaDate.dispatchEvent(new Event('change'));
+        fermerDropdowns();
+      });
+      cellule.dataset.iso = iso;
+    }
+    grille.appendChild(cellule);
+  }
+  document.getElementById('cal-prev').addEventListener('click', function(ev) {
+    ev.stopPropagation(); calMoisAffiche.setMonth(calMoisAffiche.getMonth() - 1); rendreCalendrier();
+  });
+  document.getElementById('cal-next').addEventListener('click', function(ev) {
+    ev.stopPropagation(); calMoisAffiche.setMonth(calMoisAffiche.getMonth() + 1); rendreCalendrier();
+  });
+}
+
+function majCreneauxHeure() {
+  resaHeure.innerHTML = '';
+  if (!resaDate.value) {
+    var opt0 = new Option("Choisissez d'abord une date", '', true, true);
+    opt0.disabled = true;
+    resaHeure.appendChild(opt0);
+    resaFermeMsg.style.display = 'none';
+  } else {
+    var jour = new Date(resaDate.value + 'T00:00:00').getDay();
+    var plage = HORAIRES_MC4[jour];
+    if (!plage) {
+      var optFerme = new Option('Fermé ce jour-là', '', true, true);
+      optFerme.disabled = true;
+      resaHeure.appendChild(optFerme);
+      resaFermeMsg.style.display = 'block';
+    } else {
+      resaFermeMsg.style.display = 'none';
+      var placeholder = new Option('Choisissez un horaire', '', true, true);
+      placeholder.disabled = true;
+      resaHeure.appendChild(placeholder);
+      for (var m = plage[0]; m <= plage[1] - 15; m += 15) {
+        resaHeure.appendChild(new Option(minutesVersHeure(m), minutesVersHeure(m)));
+      }
+    }
+  }
+  remplirDropdown(resaHeure, resaHeureDropdown);
+}
+// Affichage premium : le texte visible (icône + valeur) reflète les contrôles natifs en dessous
+const resaDateValue = document.getElementById('resa-date-value');
+const resaHeureValue = document.getElementById('resa-heure-value');
+const resaPersonnesValue = document.getElementById('resa-personnes-value');
+function majAffichageDate() {
+  if (resaDate.value) {
+    resaDateValue.textContent = new Date(resaDate.value + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long' });
+    resaDateValue.classList.remove('placeholder');
+  } else {
+    resaDateValue.textContent = 'Choisir une date';
+    resaDateValue.classList.add('placeholder');
+  }
+  rendreCalendrier();
+}
+function majAffichageHeure() {
+  if (resaHeure.value) {
+    resaHeureValue.textContent = resaHeure.value;
+    resaHeureValue.classList.remove('placeholder');
+  } else {
+    resaHeureValue.textContent = resaHeure.options[0] ? resaHeure.options[0].text : 'Choisir un horaire';
+    resaHeureValue.classList.add('placeholder');
+  }
+}
+function majAffichagePersonnes() {
+  var opt = resaPersonnes.options[resaPersonnes.selectedIndex];
+  resaPersonnesValue.textContent = opt ? opt.text : '';
+}
+resaHeure.addEventListener('change', majAffichageHeure);
+resaPersonnes.addEventListener('change', majAffichagePersonnes);
+majAffichagePersonnes();
+remplirDropdown(resaPersonnes, resaPersonnesDropdown);
+
+function auChangementDate() { fermerDropdowns(); majCreneauxHeure(); majAffichageHeure(); majAffichageDate(); }
+resaDate.addEventListener('change', auChangementDate);
+auChangementDate();
+
 resaForm.addEventListener('submit', function(e) {
   e.preventDefault();
   var nom = document.getElementById('resa-nom').value.trim();
