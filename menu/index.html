@@ -8,17 +8,18 @@
 <link rel="icon" href="logo/logo-mc4-transparent.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --noir: #0E0D0C; --texte: #16140F; --texte-2: #5C594F;
   --creme: #FAFAF8; --gris: #F1F0EE; --gris-bord: #E2E0DC;
   --chart: #7C9A3D; --chart-dk: #5F7A2D; --chart-lt: #EEF3E3;
+  --font-display: 'Fraunces', serif; --font-text: 'Jost', sans-serif;
   --s1: 0 1px 3px rgba(0,0,0,0.10); --s2: 0 2px 12px rgba(0,0,0,0.12);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { font-family: 'Nunito', sans-serif; color: var(--texte); background: var(--creme); }
+body { font-family: var(--font-text); color: var(--texte); background: var(--creme); }
 img { max-width: 100%; }
 a { color: inherit; }
 
@@ -27,7 +28,7 @@ header {
   padding: 2.2rem 1.3rem 1.6rem; position: sticky; top: 0; z-index: 20;
 }
 header img { width: 66px; height: 66px; filter: invert(1); margin-bottom: 0.6rem; }
-header h1 { font-size: 1.5rem; font-weight: 900; }
+header h1 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
 header p { color: rgba(255,255,255,0.6); font-size: 0.82rem; margin-top: 0.2rem; }
 .bandeau { background: var(--chart-lt); color: var(--chart-dk); text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.55rem 1rem; }
 
@@ -47,7 +48,7 @@ header p { color: rgba(255,255,255,0.6); font-size: 0.82rem; margin-top: 0.2rem;
 .menu-pill:hover, .menu-pill.active { background: var(--noir); color: white; border-color: var(--noir); }
 
 .menu-cat { padding: 2.4rem 1.3rem; max-width: 760px; margin: 0 auto; scroll-margin-top: 190px; }
-.menu-cat__titre { font-size: 1.3rem; font-weight: 900; margin-bottom: 0.3rem; }
+.menu-cat__titre { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; margin-bottom: 0.3rem; }
 .menu-cat__note { color: var(--texte-2); font-size: 0.83rem; margin-bottom: 1.3rem; }
 .menu-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--gris-bord); }
 .menu-item:last-child { border-bottom: none; }
